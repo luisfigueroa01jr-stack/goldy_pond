@@ -22,9 +22,26 @@ public class Cajon : Interactuable
     private Vector3 cerrado, afuera;
     private float progreso = 1f, desde, hasta, actual;
 
-    // Abierto y con algo que agarrar: el jugador ve primero el objeto, no "Cerrar cajon".
-    public override bool Disponible => !(Abierto && progreso >= 1f && quedaAlgo());
+    [Header("Borde de seleccion")]
+    [Tooltip("Grosor del borde blanco solido en metros.")]
+    public float grosorBorde = 0.006f;
 
+    private GameObject objBorde;
+    private static Cajon cajonMirado;
+    private static int ultimoFrameRaycast = -1;
+    private static Material matBordeBlanco;
+
+    // Abierto y con algo que agarrar: el jugador ve primero el objeto, no "Cerrar cajon".
+    public override bool Disponible
+    {
+        get
+        {
+            actualizarSeleccionGlobal();
+            bool baseDisponible = !(Abierto && progreso >= 1f && quedaAlgo());
+            if (!baseDisponible) return false;
+            return cajonMirado == null || cajonMirado == this;
+        }
+    }
     private bool quedaAlgo()
     {
         return adentro.Exists(o => o != null && o.gameObject.activeInHierarchy);
@@ -98,6 +115,7 @@ public class Cajon : Interactuable
         }
 
         esconderObjetos(true);
+        crearBordeBlanco();
     }
 
     // Dentro de la huella del cajon (con 3 cm de margen) y a su altura (puede sobresalir un poco arriba).
@@ -164,6 +182,18 @@ public class Cajon : Interactuable
 
     private void Update()
     {
+        actualizarSeleccionGlobal();
+
+        if (objBorde != null)
+        {
+            bool baseDisponible = !(Abierto && progreso >= 1f && quedaAlgo());
+            bool mostrar = (cajonMirado == this) && baseDisponible;
+            if (objBorde.activeSelf != mostrar)
+            {
+                objBorde.SetActive(mostrar);
+            }
+        }
+            
         if (progreso >= 1f)
         {
             return;
@@ -177,5 +207,161 @@ public class Cajon : Interactuable
         {
             esconderObjetos(true);
         }
+    }
+
+    private LineRenderer lineaBorde;
+    private static readonly System.Collections.Generic.List<Cajon> todosLosCajones = new System.Collections.Generic.List<Cajon>();
+
+    private void OnEnable()
+    {
+        if (!todosLosCajones.Contains(this)) todosLosCajones.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        todosLosCajones.Remove(this);
+        if (cajonMirado == this) cajonMirado = null;
+    }
+
+    // Calcula con precision matematica que rectangulo frontal de cajon cruza el centro de la camara
+    private static void actualizarSeleccionGlobal()
+    {
+        if (ultimoFrameRaycast == Time.frameCount) return;
+        ultimoFrameRaycast = Time.frameCount;
+        cajonMirado = null;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Ray rayo = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        float mejorDistancia = 3.2f;
+
+        for (int i = 0; i < todosLosCajones.Count; i++)
+        {
+            Cajon c = todosLosCajones[i];
+            if (c == null || !c.gameObject.activeInHierarchy) continue;
+
+            bool baseDisponible = !(c.Abierto && c.progreso >= 1f && c.quedaAlgo());
+            if (!baseDisponible) continue;
+
+            MeshFilter mf = c.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) continue;
+
+            // Transformamos el rayo de la camara al espacio local del cajon para interseccion exacta con su tapa frontal
+            Ray rayoLocal = new Ray(
+                c.transform.InverseTransformPoint(rayo.origin),
+                c.transform.InverseTransformDirection(rayo.direction)
+            );
+
+            Bounds b = mf.sharedMesh.bounds;
+            // Expandimos un poquito los bordes para que sea facil apuntar sin salirse
+            b.Expand(new Vector3(0.015f, 0.015f, 0.02f));
+
+            if (b.IntersectRay(rayoLocal, out float distLocal))
+            {
+                Vector3 impactoMundo = c.transform.TransformPoint(rayoLocal.GetPoint(distLocal));
+                float distMundo = Vector3.Distance(rayo.origin, impactoMundo);
+                if (distMundo < mejorDistancia)
+                {
+                    mejorDistancia = distMundo;
+                    cajonMirado = c;
+                }
+            }
+        }
+    }
+
+    private static Texture2D crearTexturaDifuminada()
+    {
+        int alto = 32;
+        Texture2D tex = new Texture2D(1, alto, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < alto; y++)
+        {
+            // 0 en los bordes superior/inferior, 1 en el centro de la linea (degradado suave)
+            float t = (y / (float)(alto - 1)) * 2f - 1f;
+            float alfa = Mathf.Pow(Mathf.Clamp01(1f - Mathf.Abs(t)), 1.8f);
+            tex.SetPixel(0, y, new Color(1f, 1f, 1f, alfa));
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private void crearBordeBlanco()
+    {
+        MeshFilter mf = GetComponent<MeshFilter>();
+        if (mf == null || mf.sharedMesh == null)
+        {
+            return;
+        }
+
+        if (matBordeBlanco == null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            matBordeBlanco = new Material(shader);
+            matBordeBlanco.mainTexture = crearTexturaDifuminada();
+            matBordeBlanco.color = new Color(1f, 1f, 1f, 0.9f);
+            if (matBordeBlanco.HasProperty("_BaseColor"))
+            {
+                matBordeBlanco.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.9f));
+            }
+            if (matBordeBlanco.HasProperty("_Surface"))
+            {
+                matBordeBlanco.SetFloat("_Surface", 1f); // Transparente
+            }
+        }
+
+        Bounds b = mf.sharedMesh.bounds;
+        Vector3 dirFrente = afuera.normalized;
+
+        float ax = Mathf.Abs(dirFrente.x);
+        float ay = Mathf.Abs(dirFrente.y);
+        float az = Mathf.Abs(dirFrente.z);
+
+        Vector3[] esquinas = new Vector3[4];
+        float margen = 0.005f;
+
+        if (az >= ax && az >= ay)
+        {
+            float z = dirFrente.z >= 0 ? b.max.z + margen : b.min.z - margen;
+            esquinas[0] = new Vector3(b.min.x, b.min.y, z);
+            esquinas[1] = new Vector3(b.max.x, b.min.y, z);
+            esquinas[2] = new Vector3(b.max.x, b.max.y, z);
+            esquinas[3] = new Vector3(b.min.x, b.max.y, z);
+        }
+        else if (ax >= ay && ax >= az)
+        {
+            float x = dirFrente.x >= 0 ? b.max.x + margen : b.min.x - margen;
+            esquinas[0] = new Vector3(x, b.min.y, b.min.z);
+            esquinas[1] = new Vector3(x, b.min.y, b.max.z);
+            esquinas[2] = new Vector3(x, b.max.y, b.max.z);
+            esquinas[3] = new Vector3(x, b.max.y, b.min.z);
+        }
+        else
+        {
+            float y = dirFrente.y >= 0 ? b.max.y + margen : b.min.y - margen;
+            esquinas[0] = new Vector3(b.min.x, y, b.min.z);
+            esquinas[1] = new Vector3(b.max.x, y, b.min.z);
+            esquinas[2] = new Vector3(b.max.x, y, b.max.z);
+            esquinas[3] = new Vector3(b.min.x, y, b.max.z);
+        }
+        
+        objBorde = new GameObject("BordeSeleccion");
+        objBorde.transform.SetParent(transform, false);
+        lineaBorde = objBorde.AddComponent<LineRenderer>();
+        lineaBorde.useWorldSpace = false;
+        lineaBorde.loop = true;
+        lineaBorde.positionCount = 4;
+        lineaBorde.SetPositions(esquinas);
+
+        lineaBorde.startWidth = Mathf.Max(0.018f, grosorBorde * 3f);
+        lineaBorde.endWidth = lineaBorde.startWidth;
+        lineaBorde.numCornerVertices = 4;
+        lineaBorde.sharedMaterial = matBordeBlanco;
+        lineaBorde.startColor = new Color(1f, 1f, 1f, 0.9f);
+        lineaBorde.endColor = new Color(1f, 1f, 1f, 0.9f);
+        lineaBorde.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lineaBorde.receiveShadows = false;
+        objBorde.SetActive(false);
     }
 }

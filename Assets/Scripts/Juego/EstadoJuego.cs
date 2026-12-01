@@ -22,6 +22,9 @@ public static class EstadoJuego
     private static readonly Dictionary<string, int> mecanismos = new Dictionary<string, int>();
     private static readonly HashSet<string> puertasAbiertas = new HashSet<string>();
     private static readonly HashSet<string> palancas = new HashSet<string>();
+    private static readonly HashSet<string> dialogosVistos = new HashSet<string>();
+    public static bool yaVioDialogo(string id) => dialogosVistos.Contains(id);
+    public static void marcarDialogoVisto(string id) => dialogosVistos.Add(id);
 
     // true despues de haber bajado al subterraneo (las palancas de la Aldea solo funcionan asi).
     public static bool VisitoSubterraneo { get; private set; }
@@ -47,7 +50,7 @@ public static class EstadoJuego
     private static void reiniciar()
     {
         // Al darle Play de nuevo en el editor se empieza limpio.
-        barra.Clear(); recogidos.Clear(); mecanismos.Clear(); puertasAbiertas.Clear(); palancas.Clear();
+        barra.Clear(); recogidos.Clear(); mecanismos.Clear(); puertasAbiertas.Clear(); palancas.Clear(); dialogosVistos.Clear();
         seleccionada = 0; hayBarraGuardada = false; Llegada = null; VisitoSubterraneo = false;
     }
 

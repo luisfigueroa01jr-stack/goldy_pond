@@ -1,5 +1,7 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 // Marca un objeto como recogible. El jugador (JugadorPrimeraPersona) muestra "(E) Recoger"
 // al estar cerca y, al presionar E, lo guarda en la BarraHerramientas y lo oculta de la escena.
@@ -35,13 +37,31 @@ public class ObjetoRecogible : Interactuable
     public float radioLuz = 3.5f;
     public float velocidadPulso = 2.2f;
 
+    [Header("Lectura (Solo para Pergamino)")]
+    [Tooltip("Imagen con texto que se mostrara al abrir el pergamino. Si se deja vacio, usa 'Icono'.")]
+    public Sprite imagenPergamino;
+
+    private static GameObject panelPergamino;
+    private static Image imgPergaminoUI;
+    private bool leyendoPergamino = false;
+    private int frameApertura = -1;
+
     private Light luzGuia;
     private GameObject objLuzGuia;
     private bool recogido = false;
 
     private string fallo = "La barra esta llena";
-
-    public override string TextoAccion => $"Recoger <color=#FFDFA0>{nombre}</color>";
+    
+    public override string TextoAccion
+    {
+        get
+        {
+            bool esPergamino = (!string.IsNullOrEmpty(nombre) && nombre.ToLower().Contains("pergamino"))
+                               || gameObject.name.ToLower().Contains("pergamino");
+            return esPergamino ? "Leer pergamino" : $"Recoger <color=#FFDFA0>{nombre}</color>";
+        }
+    }   
+    
     public override string MensajeFallo => fallo;
 
     private void Start()
@@ -73,6 +93,16 @@ public class ObjetoRecogible : Interactuable
 
     private void Update()
     {
+        if (leyendoPergamino)
+        {
+            if (Time.frameCount > frameApertura && Keyboard.current != null
+                && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame))
+            {
+                cerrarPergamino();
+            }
+            return;
+        }
+
         if (recogido) return;
 
         if (luzGuia != null)
@@ -91,7 +121,86 @@ public class ObjetoRecogible : Interactuable
 
     public override bool interactuar(Transform jugador)
     {
+        bool esPergamino = (!string.IsNullOrEmpty(nombre) && nombre.ToLower().Contains("pergamino"))
+                           || gameObject.name.ToLower().Contains("pergamino");
+
+        if (esPergamino)
+        {
+            if (!leyendoPergamino)
+            {
+                abrirPergamino();
+            }
+            return true;
+        }
+
         return recogerObjeto();
+    }
+
+    private void abrirPergamino()
+    {
+        Sprite foto = imagenPergamino != null ? imagenPergamino : icono;
+        if (foto == null)
+        {
+            Debug.LogWarning("[Goldy Pond] El Pergamino no tiene asignado un Sprite en 'Imagen Pergamino' ni en 'Icono'.");
+            return;
+        }
+
+        if (panelPergamino == null)
+        {
+            GameObject go = new GameObject("VisorPergamino", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(go);
+            Canvas c = go.GetComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            c.sortingOrder = 950;
+
+            CanvasScaler cs = go.GetComponent<CanvasScaler>();
+            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            cs.referenceResolution = new Vector2(1280, 720);
+
+            // Fondo oscuro semitransparente
+            GameObject fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
+            fondo.transform.SetParent(go.transform, false);
+            RectTransform rtFondo = (RectTransform)fondo.transform;
+            rtFondo.anchorMin = Vector2.zero; rtFondo.anchorMax = Vector2.one;
+            rtFondo.offsetMin = rtFondo.offsetMax = Vector2.zero;
+            fondo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.78f);
+
+            // Imagen del pergamino centrada
+            GameObject imgObj = new GameObject("ImagenPergamino", typeof(RectTransform), typeof(Image));
+            imgObj.transform.SetParent(go.transform, false);
+            RectTransform rtImg = (RectTransform)imgObj.transform;
+            rtImg.anchorMin = new Vector2(0.5f, 0.5f); rtImg.anchorMax = new Vector2(0.5f, 0.5f);
+            rtImg.pivot = new Vector2(0.5f, 0.5f);
+            rtImg.sizeDelta = new Vector2(720f, 560f);
+            imgPergaminoUI = imgObj.GetComponent<Image>();
+            imgPergaminoUI.preserveAspect = true;
+
+            panelPergamino = go;
+        }
+
+        imgPergaminoUI.sprite = foto;
+        panelPergamino.SetActive(true);
+        leyendoPergamino = true;
+        frameApertura = Time.frameCount;
+
+        if (JugadorPrimeraPersona.Instancia != null)
+        {
+            JugadorPrimeraPersona.Instancia.enabled = false;
+        }
+    }
+
+    private void cerrarPergamino()
+    {
+        leyendoPergamino = false;
+        if (panelPergamino != null)
+        {
+            panelPergamino.SetActive(false);
+        }
+
+        if (JugadorPrimeraPersona.Instancia != null)
+        {
+            JugadorPrimeraPersona.Instancia.enabled = true;
+        }
     }
 
     // Lo guarda en la barra. Devuelve false si la barra esta llena o ya traes uno (soloUnoALaVez).
@@ -133,46 +242,21 @@ public class ObjetoRecogible : Interactuable
             AudioSource.PlayClipAtPoint(sonidoAlRecoger, transform.position, volumenSonido * ConfiguracionSonido.VolumenJuego);
         }
 
-        // 2. Sacamos luzGuia del objeto ANTES de registrarlo en la mano para que el objeto conserve su forma y material original
+        // 2. Destruimos luzGuia de inmediato ANTES de registrarlo en la mano y desactivar el objeto
         if (objLuzGuia != null)
         {
-            objLuzGuia.transform.SetParent(null);
+            Destroy(objLuzGuia);
+            objLuzGuia = null;
+            luzGuia = null;
         }
 
         ObjetoEnMano.registrar(nombre, gameObject);
         EstadoJuego.marcarRecogido(gameObject);
 
-        // 3. Ocultamos el objeto limpiamente y desvanecemos la luz guia en su lugar
+        // 3. Ocultamos el objeto limpiamente
         gameObject.SetActive(false);
 
-        if (objLuzGuia != null)
-        {
-            StartCoroutine(desvanecerLuzSola());
-        }
-
         return true;
-    }
-
-    private IEnumerator desvanecerLuzSola()
-    {
-        float duracion = 0.45f;
-        float tiempo = 0f;
-        float intensidadInicial = luzGuia != null ? luzGuia.intensity : 0f;
-
-        while (tiempo < duracion)
-        {
-            tiempo += Time.deltaTime;
-            if (luzGuia != null)
-            {
-                luzGuia.intensity = Mathf.Lerp(intensidadInicial, 0f, tiempo / duracion);
-            }
-            yield return null;
-        }
-
-        if (objLuzGuia != null)
-        {
-            Destroy(objLuzGuia);
-        }
     }
 
     private void crearLuzGuia()

@@ -26,10 +26,16 @@ public class VillanoLaberinto : MonoBehaviour
     public float distanciaLejos = 40f;
     [Tooltip("A esta distancia (o menos) el rojo esta al maximo y late (esta a tu lado).")]
     public float distanciaPegada = 1.5f;
-    [Range(0f, 1f)] public float rojoMinimo = 0.04f;
+    [Range(0f, 1f)] public float rojoMinimo = 0f;
     [Range(0f, 1f)] public float rojoMaximo = 0.95f;
     [Tooltip("A menos de esto empieza a latir.")]
     public float distanciaLatido = 3.5f;
+
+    [Header("Temblor de pantalla")]
+    [Tooltip("Distancia caminando a la que empieza a temblar la camara.")]
+    public float distanciaTemblor = 8f;
+    [Tooltip("Intensidad maxima del temblor cuando esta pegada a ti.")]
+    public float fuerzaTemblor = 0.035f;
 
     private enum Tramo { Esperando, Ronda }
     [Header("Ronda por todo el laberinto")]
@@ -54,6 +60,7 @@ public class VillanoLaberinto : MonoBehaviour
     private float alfaRojo;
     private float distanciaCaminando = 999f, proximaMedida;
     private NavMeshPath ruta;
+    private float proximaRutaJugador;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     internal static void reiniciar()
@@ -201,10 +208,10 @@ public class VillanoLaberinto : MonoBehaviour
                 foreach (Vector3 t in todos)
                 {
                     if ((t - hit.position).sqrMagnitude < paso * paso * 0.45f)
-{
-repetido = true;
-break;
-}
+                    {
+                        repetido = true;
+                        break;
+                    }
                 }
 
                 if (repetido)
@@ -315,13 +322,32 @@ break;
                     rojo.enabled = false;
                 }
 
-                Caceria.Instancia?.atrapar(villano);
+                villano.cambiar(Villano.Estado.Quieto);
+                Caceria.atraparFuera(villano);
             }
         }
 
-        if (tramo == Tramo.Esperando || villano == null || villano.Agente == null || !villano.Agente.isOnNavMesh)
+        if (tramo == Tramo.Esperando && (puertaAbierta() || (puertaZona5 != null && puertaZona5.Abierta)))
+        {
+            Despierta = true;
+            empezar();
+        }
+
+        if (tramo == Tramo.Esperando || villano == null || villano.Agente == null)
         {
             return;
+        }
+
+        if (!villano.Agente.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit rehit, 5f, NavMesh.AllAreas))
+            {
+                villano.Agente.Warp(rehit.position);
+            }
+            else
+            {
+                return;
+            }
         }
 
         if (villano.EstadoActual == Villano.Estado.Quieto)
@@ -329,7 +355,29 @@ break;
             return; // ya atrapo a alguien
         }
 
+        if (villano.EstadoActual != Villano.Estado.Patrullando || villano.Agente.isStopped)
+        {
+            villano.cambiar(Villano.Estado.Patrullando);
+            villano.Agente.isStopped = false;
+            proximaRutaJugador = 0f;
+        }
+
         abrirPuertasCercanas();
+
+        if (jugador != null && !jugador.Oculto && LaberintoAutomatico.contiene(jugador.transform.position))
+        {
+            if (Time.time >= proximaRutaJugador)
+            {
+                proximaRutaJugador = Time.time + 0.3f;
+                Vector3 obj = jugador.transform.position;
+                if (NavMesh.SamplePosition(obj, out NavMeshHit cerca, 3f, NavMesh.AllAreas))
+                {
+                    obj = cerca.position;
+                }
+                villano.irA(obj);
+            }
+            return;
+        }
 
         // ¿Llego? Una pausita y al siguiente punto. Si se atora 5 s, se lo salta.
         NavMeshAgent a = villano.Agente;
@@ -427,6 +475,7 @@ break;
 
             return false;
         });
+
         NavMeshBuildSettings ajustes = NavMesh.GetSettingsByID(0);
         ajustes.agentRadius = 0.25f;
         ajustes.agentHeight = 1.8f;
@@ -434,6 +483,7 @@ break;
         ajustes.agentSlope = 30f;
         ajustes.overrideVoxelSize = true;
         ajustes.voxelSize = 0.08f;
+
         NavMeshData datos = NavMeshBuilder.BuildNavMeshData(ajustes, fuentes, zona, Vector3.zero, Quaternion.identity);
         if (datos == null)
         {
@@ -563,9 +613,10 @@ break;
             }
 
             float d = distanciaCaminando;
-            // 0 = lejos, 1 = pegada a ti. La curva (al cubo) lo deja bajito casi todo el camino y crece fuerte al final.
+            // 0 = lejos (sin borde rojo), 1 = pegada a ti (rojo fuerte)
             float cerca = 1f - Mathf.InverseLerp(distanciaPegada, distanciaLejos, d);
-            objetivo = Mathf.Lerp(rojoMinimo, rojoMaximo, cerca * cerca * cerca);
+            objetivo = cerca <= 0.001f ? 0f : Mathf.Lerp(rojoMinimo, rojoMaximo, cerca * cerca);
+
             if (d < distanciaLatido)
             {
                 float fuerzaLatido = 1f - Mathf.InverseLerp(distanciaPegada, distanciaLatido, d);
@@ -578,5 +629,39 @@ break;
         alfaRojo = Mathf.Lerp(alfaRojo, objetivo, 1f - Mathf.Exp(-4f * Time.deltaTime));
         rojo.enabled = alfaRojo > 0.005f;
         rojo.color = new Color(1f, 1f, 1f, alfaRojo);
+    }
+
+    private Vector3 offsetTemblorAnterior;
+
+    private void LateUpdate()
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            return;
+        }
+
+        // Restaura el desplazamiento del frame anterior para no mover la camara permanentemente
+        cam.transform.localPosition -= offsetTemblorAnterior;
+        offsetTemblorAnterior = Vector3.zero;
+
+        JugadorPrimeraPersona jugador = JugadorPrimeraPersona.Instancia;
+        if (jugador == null || villano == null || villano.EstadoActual == Villano.Estado.Quieto
+            || !LaberintoAutomatico.contiene(jugador.transform.position))
+        {
+            return;
+        }
+
+        if (distanciaCaminando < distanciaTemblor)
+        {
+            float t = 1f - Mathf.InverseLerp(distanciaPegada, distanciaTemblor, distanciaCaminando);
+            float amplitud = fuerzaTemblor * (t * t);
+            offsetTemblorAnterior = new Vector3(
+                (Mathf.PerlinNoise(Time.time * 28f, 0f) - 0.5f) * 2f * amplitud,
+                (Mathf.PerlinNoise(0f, Time.time * 28f) - 0.5f) * 2f * amplitud,
+                0f
+            );
+            cam.transform.localPosition += offsetTemblorAnterior;
+        }
     }
 }

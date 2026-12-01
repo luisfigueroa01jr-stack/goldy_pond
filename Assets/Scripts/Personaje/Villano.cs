@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UI;
 
 // Un villano de la caceria (Boss, Villana1, Villana2, Villana3). Lo agrega solo la Caceria al darle Play:
 // no hay que ponerlo a mano.
@@ -36,6 +37,14 @@ public class Villano : MonoBehaviour
 
     [Tooltip("Grados que levanta la cabeza (el jefe viendo subir el elevador).")]
     public float mirarArriba;
+
+    [Header("Efecto de cercania (Aldea)")]
+    [Tooltip("Distancia a la que empieza a verse el borde gris y el temblor sutil.")]
+    public float distanciaEfectoAldea = 16f;
+    [Tooltip("Opacidad maxima del borde gris ligero.")]
+    [Range(0f, 1f)] public float grisMaximo = 0.35f;
+    [Tooltip("Intensidad maxima del temblor (suave, sin exagerar).")]
+    public float fuerzaTemblorAldea = 0.015f;
 
     // Si esta puesto y regresa false, aunque te alcance no te atrapa (ej. dentro del molino, ya en el elevador).
     public System.Func<bool> puedeAtrapar;
@@ -91,6 +100,11 @@ public class Villano : MonoBehaviour
         agente.isStopped = true;
         lugar = transform.position;
         rotLugar = transform.rotation;
+
+        if (GetComponent<VillanoLaberinto>() == null)
+        {
+            prepararEfectoAldea();
+        }
     }
 
     private Vector3 lugar;          // donde espera detras de la reja
@@ -233,6 +247,11 @@ public class Villano : MonoBehaviour
         moverArrastrandose();
         girar();
         postura();
+
+        if (GetComponent<VillanoLaberinto>() == null && jugador != null)
+        {
+            registrarCercaniaAldea(jugador.transform.position);
+        }
     }
 
     private float jalon;          // 0..1 dentro de cada jalon
@@ -314,6 +333,115 @@ public class Villano : MonoBehaviour
         {
             modelo.localPosition = posModelo;
             modelo.localRotation = rotModelo;
+        }
+    }
+
+    private static Image bordeGris;
+    private static float alfaGris;
+    private static float distanciaMasCercanaAldea = float.MaxValue;
+    private static int ultimoFrameMedido = -1;
+    private static Vector3 offsetTemblorAldea;
+    private static float refDistEfecto = 16f;
+    private static float refGrisMax = 0.35f;
+    private static float refFuerzaTemblor = 0.015f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void limpiarEfectoAldea()
+    {
+        bordeGris = null;
+        alfaGris = 0f;
+        distanciaMasCercanaAldea = float.MaxValue;
+        ultimoFrameMedido = -1;
+        offsetTemblorAldea = Vector3.zero;
+    }
+
+    private void prepararEfectoAldea()
+    {
+        refDistEfecto = distanciaEfectoAldea;
+        refGrisMax = grisMaximo;
+        refFuerzaTemblor = fuerzaTemblorAldea;
+
+        if (bordeGris != null)
+        {
+            return;
+        }
+
+        GameObject go = new GameObject("Orillas grises (aldea)", typeof(Canvas));
+        DontDestroyOnLoad(go);
+        Canvas canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 640;
+
+        GameObject img = new GameObject("Gris", typeof(RectTransform), typeof(Image));
+        img.transform.SetParent(go.transform, false);
+        RectTransform rt = (RectTransform)img.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+        bordeGris = img.GetComponent<Image>();
+        bordeGris.raycastTarget = false;
+        bordeGris.sprite = Caceria.spriteOrillasRojas();
+        bordeGris.color = new Color(0.65f, 0.67f, 0.7f, 0f);
+        bordeGris.enabled = false;
+    }
+
+    private void registrarCercaniaAldea(Vector3 posJugador)
+    {
+        if (ultimoFrameMedido != Time.frameCount)
+        {
+            ultimoFrameMedido = Time.frameCount;
+            distanciaMasCercanaAldea = float.MaxValue;
+        }
+
+        // Solo cuenta si el villano esta activo persiguiendo o deambulando cerca
+        if (EstadoActual == Estado.Persiguiendo || EstadoActual == Estado.Deambulando)
+        {
+            float d = Vector3.Distance(transform.position, posJugador);
+            if (d < distanciaMasCercanaAldea)
+            {
+                distanciaMasCercanaAldea = d;
+            }
+        }
+    }
+
+    private void LateUpdate()
+    {
+        // Solo lo ejecuta un villano de la aldea por frame
+        if (GetComponent<VillanoLaberinto>() != null || ultimoFrameMedido != Time.frameCount)
+        {
+            return;
+        }
+        ultimoFrameMedido = -1;
+
+        float cerca = 1f - Mathf.InverseLerp(1.5f, refDistEfecto, distanciaMasCercanaAldea);
+        float objetivoAlfa = cerca <= 0.001f ? 0f : refGrisMax * (cerca * cerca);
+
+        alfaGris = Mathf.Lerp(alfaGris, objetivoAlfa, 1f - Mathf.Exp(-4f * Time.deltaTime));
+        if (bordeGris != null)
+        {
+            bordeGris.enabled = alfaGris > 0.004f;
+            bordeGris.color = new Color(0.65f, 0.67f, 0.7f, alfaGris);
+        }
+
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            return;
+        }
+
+        cam.transform.localPosition -= offsetTemblorAldea;
+        offsetTemblorAldea = Vector3.zero;
+
+        if (cerca > 0.05f)
+        {
+            float amplitud = refFuerzaTemblor * (cerca * cerca);
+            offsetTemblorAldea = new Vector3(
+                (Mathf.PerlinNoise(Time.time * 22f, 1.5f) - 0.5f) * 2f * amplitud,
+                (Mathf.PerlinNoise(1.5f, Time.time * 22f) - 0.5f) * 2f * amplitud,
+                0f
+            );
+            cam.transform.localPosition += offsetTemblorAldea;
         }
     }
 }

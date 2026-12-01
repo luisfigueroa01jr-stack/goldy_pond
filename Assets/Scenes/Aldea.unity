@@ -1475,6 +1475,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!65 &351969492
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1954,6 +1955,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!65 &467457732
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2895,6 +2897,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!65 &742493278
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4436,6 +4439,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!65 &1083109992
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5159,6 +5163,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 21300000, guid: bfe4d4ba2fd4c8d918bb58e7143ea9fd, type: 3}
 --- !u!65 &1219946557
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5422,6 +5427,67 @@ MonoBehaviour:
     icono: {fileID: 433782797}
     numero: {fileID: 1492479102}
     textoCantidad: {fileID: 277902044}
+--- !u!1 &1430322687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1430322689}
+  - component: {fileID: 1430322688}
+  m_Layer: 0
+  m_Name: DialogoInicioAldea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1430322688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1430322687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed7f69933d3ebf74b95b118013175d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogoInicioEscena
+  idDialogo: inicio_aldea
+  retrasoInicial: 0.2
+  sonidoDialogo: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+  volumenSonido: 0.4
+  lineas:
+  - personaje: Lyla
+    retrato: {fileID: -8875268, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
+    texto: "\xBFHuh? Esto... esto..."
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+  - personaje: Lyla
+    retrato: {fileID: 1175593506, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
+    texto: "\xA1\xBFPero qu\xE9 es este lugar? \xA1No... Yo deber\xEDa estar en mi hogar! "
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+  - personaje: Lyla
+    retrato: {fileID: 39662061, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
+    texto: "\xA1Quiero salir de aqu\xED! \xA1DEBO de salir de esta pesadilla! "
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+--- !u!4 &1430322689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1430322687}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -102.54044, y: 36.2389, z: -17.94774}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1449356261
 GameObject:
   m_ObjectHideFlags: 0
@@ -6055,6 +6121,7 @@ MonoBehaviour:
   colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
   radioLuz: 3.5
   velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!65 &1574798640
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7833,3 +7900,4 @@ SceneRoots:
   - {fileID: 960819246}
   - {fileID: 831437295}
   - {fileID: 670983600}
+  - {fileID: 1430322689}
