@@ -3272,9 +3272,33 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -6.63
       objectReference: {fileID: 0}
+    - target: {fileID: 1712698193035065781, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6141117
+      objectReference: {fileID: 0}
+    - target: {fileID: 1712698193035065781, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.96132314
+      objectReference: {fileID: 0}
+    - target: {fileID: 1712698193035065781, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.2997
+      objectReference: {fileID: 0}
+    - target: {fileID: 1712698193035065781, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -26.8068
+      objectReference: {fileID: 0}
     - target: {fileID: 2007877787314582932, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
       propertyPath: m_Name
       value: Goldy_Pond_Colores
+      objectReference: {fileID: 0}
+    - target: {fileID: 2495768149023377328, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.046
+      objectReference: {fileID: 0}
+    - target: {fileID: 2495768149023377328, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2556133747156095962, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3420,6 +3444,22 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -6.63
       objectReference: {fileID: 0}
+    - target: {fileID: 8148801076936845850, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0353
+      objectReference: {fileID: 0}
+    - target: {fileID: 8148801076936845850, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0357
+      objectReference: {fileID: 0}
+    - target: {fileID: 8148801076936845850, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.0735
+      objectReference: {fileID: 0}
+    - target: {fileID: 8148801076936845850, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -27.5242
+      objectReference: {fileID: 0}
     - target: {fileID: 8168535379800287939, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
       propertyPath: m_LocalPosition.x
       value: -39.048
@@ -3468,6 +3508,7 @@ PrefabInstance:
     - {fileID: 7385527249558684772, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
     - {fileID: 5603546099783447497, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
     - {fileID: 2352698473144885822, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+    - {fileID: 9101108876047916020, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4278580252365007027, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
       insertIndex: -1
@@ -5461,17 +5502,11 @@ MonoBehaviour:
   sonidoDialogo: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
   volumenSonido: 0.4
   lineas:
-  - personaje: Lyla
-    retrato: {fileID: -8875268, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
-    texto: "\xBFHuh? Esto... esto..."
+  - texto: "\xBFHuh? Esto... esto..."
     sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
-  - personaje: Lyla
-    retrato: {fileID: 1175593506, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
-    texto: "\xA1\xBFPero qu\xE9 es este lugar? \xA1No... Yo deber\xEDa estar en mi hogar! "
+  - texto: "\xA1\xBFPero qu\xE9 es este lugar? \xA1No... Yo deber\xEDa estar en mi hogar! "
     sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
-  - personaje: Lyla
-    retrato: {fileID: 39662061, guid: 8f7f4949c7b754649a1fc15eac3c6599, type: 3}
-    texto: "\xA1Quiero salir de aqu\xED! \xA1DEBO de salir de esta pesadilla! "
+  - texto: "\xA1Quiero salir de aqu\xED! \xA1DEBO de salir de esta pesadilla! "
     sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
 --- !u!4 &1430322689
 Transform:

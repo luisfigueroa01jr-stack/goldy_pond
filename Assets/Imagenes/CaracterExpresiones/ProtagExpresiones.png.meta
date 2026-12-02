@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8f7f4949c7b754649a1fc15eac3c6599
+guid: 2dc2b02252cb9c14198ab25556afa2b3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7511719249777838813
-    second: CaracterExpresiones_0
+      213: 5723871310372504766
+    second: ProtagExpresiones_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CaracterExpresiones_0
+      name: ProtagExpresiones_0
       rect:
         serializedVersion: 2
-        x: 150
-        y: 821
-        width: 472
-        height: 410
+        x: 119
+        y: 680
+        width: 391
+        height: 328
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,20 +117,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3253780242301c790800000000000000
-      internalID: -7511719249777838813
+      spriteID: eb48dc261a64f6f40800000000000000
+      internalID: 5723871310372504766
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CaracterExpresiones_1
+      name: ProtagExpresiones_1
       rect:
         serializedVersion: 2
-        x: 687
-        y: 821
-        width: 482
-        height: 410
+        x: 549
+        y: 682
+        width: 416
+        height: 326
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -139,20 +139,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4660b0bc6e844c34da3523523ccefff4
-      internalID: -1229644296
+      spriteID: a19f1395dbf619e498b5053a9f3e37c2
+      internalID: -1101582373
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CaracterExpresiones_2
+      name: ProtagExpresiones_2
       rect:
         serializedVersion: 2
-        x: 131
-        y: 432
-        width: 499
-        height: 389
+        x: 119
+        y: 354
+        width: 391
+        height: 325
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -161,20 +161,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3b758eadf9c65d4458fbaaf70380e022
-      internalID: -675368263
+      spriteID: 1b0b86cbcb521284995c9f5e3a2f8b5b
+      internalID: 1222851943
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CaracterExpresiones_3
+      name: ProtagExpresiones_3
       rect:
         serializedVersion: 2
-        x: 666
-        y: 434
-        width: 538
-        height: 387
+        x: 549
+        y: 355
+        width: 416
+        height: 324
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -183,20 +183,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1e1cd9f753a321849aeeaada07d9601d
-      internalID: 39662061
+      spriteID: 1a0543c813faab547963e50a5b4c27df
+      internalID: -1708894454
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CaracterExpresiones_4
+      name: ProtagExpresiones_4
       rect:
         serializedVersion: 2
         x: 120
-        y: 21
-        width: 519
-        height: 408
+        y: 18
+        width: 391
+        height: 334
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +205,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fe4d9b6ebf1001b46bf9a4c745933cf7
-      internalID: 1175593506
+      spriteID: 0f466704a2d4be64e9f546dd28dab845
+      internalID: 361437150
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CaracterExpresiones_5
+      name: ProtagExpresiones_5
       rect:
         serializedVersion: 2
-        x: 697
-        y: 23
-        width: 487
-        height: 409
+        x: 549
+        y: 17
+        width: 416
+        height: 338
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,8 +227,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fc076502e03036f4b87fc8be6c28d570
-      internalID: -8875268
+      spriteID: 6cea80ca6a26ef140ac3b5a3de3b3829
+      internalID: 755167973
       vertices: []
       indices: 
       edges: []
@@ -237,7 +237,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: a9e2c3bc3a3312f4fb260325c9bd7138
+    spriteID: 8ec58e96b90809448afca1ae5e41a3d6
     internalID: 0
     vertices: []
     indices: 
@@ -247,14 +247,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":2.0,"y":3.0},"gridSpriteSize":{"x":639.0,"y":410.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":2.0,"y":3.0},"gridSpriteSize":{"x":523.0,"y":336.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      CaracterExpresiones_0: -7511719249777838813
-      CaracterExpresiones_1: -1229644296
-      CaracterExpresiones_2: -675368263
-      CaracterExpresiones_3: 39662061
-      CaracterExpresiones_4: 1175593506
-      CaracterExpresiones_5: -8875268
+      ProtagExpresiones_0: 5723871310372504766
+      ProtagExpresiones_1: -1101582373
+      ProtagExpresiones_2: 1222851943
+      ProtagExpresiones_3: -1708894454
+      ProtagExpresiones_4: 361437150
+      ProtagExpresiones_5: 755167973
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
