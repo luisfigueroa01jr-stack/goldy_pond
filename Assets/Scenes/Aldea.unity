@@ -3895,6 +3895,7 @@ GameObject:
   - component: {fileID: 607729784}
   - component: {fileID: 607729783}
   - component: {fileID: 607729782}
+  - component: {fileID: 607729785}
   m_Layer: 0
   m_Name: Jugador
   m_TagString: Untagged
@@ -3970,6 +3971,28 @@ Transform:
   - {fileID: 1206354001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &607729785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607729781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d228ef91301620419b7fdbb301210e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PasosJugador
+  sonidoPasoCaminar: {fileID: 8300000, guid: 9dd7ad1e638529b4f8b60eb9a0b16a24, type: 3}
+  volumenCaminar: 0.65
+  sonidoPasoCorrer: {fileID: 8300000, guid: 350587383eefc0d469349c819ef1b433, type: 3}
+  volumenCorrer: 0.8
+  sonidoPasoAgua: {fileID: 8300000, guid: 211072a6623500c48ab8cf75175d1723, type: 3}
+  volumenAgua: 0.75
+  intervaloAguaCaminar: 0.5
+  intervaloAguaCorrer: 0.3
+  intervaloCaminar: 0.8
+  intervaloCorrer: 0.3
 --- !u!1 &637324450
 GameObject:
   m_ObjectHideFlags: 0
@@ -5463,6 +5486,61 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 40afc12fbbadbb82ea6c5787b0645cd0, type: 3}
+--- !u!1 &795396837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 795396839}
+  - component: {fileID: 795396838}
+  m_Layer: 0
+  m_Name: DialogoPortalLaberinto
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &795396838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795396837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4964ce280f4794ba0b8f1ad3907775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogoEntradaPortal
+  idDialogo: entrada_portal_laberinto
+  retrasoTrasEntrar: 0.25
+  sonidoDialogo: {fileID: 0}
+  volumenSonido: 0.6
+  lineas:
+  - texto: ... No puede ser.
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+  - texto: "Pens\xE9 que ese portal era la salida, pero sigo atrapada."
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+  - texto: "Tengo miedo... siento que me encontrar\xE9 con esas criaturas de nuevo."
+    sonidoLinea: {fileID: 8300000, guid: 771f2c36151988c4ca5a4006e48e418f, type: 3}
+--- !u!4 &795396839
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795396837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22.59747, y: 2.43346, z: 21.08506}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &826602288
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15437,3 +15515,4 @@ SceneRoots:
   - {fileID: 1430322689}
   - {fileID: 1053080402}
   - {fileID: 1725644661}
+  - {fileID: 795396839}

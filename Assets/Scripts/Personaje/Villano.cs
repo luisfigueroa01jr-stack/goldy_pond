@@ -46,6 +46,17 @@ public class Villano : MonoBehaviour
     [Tooltip("Intensidad maxima del temblor (suave, sin exagerar).")]
     public float fuerzaTemblorAldea = 0.015f;
 
+    [Header("Desvanecimiento al retirarse")]
+    [Tooltip("Segundos que tarda el villano en volverse completamente transparente.")]
+    public float duracionDesvanecimiento = 7f;
+
+    private Material[] materialesInstancia;
+    private Color[] coloresOriginales;
+    private ParticleSystem psLuciernagas;
+    private float tiempoDesvaneciendo;
+    private bool desvaneciendo;
+    private static Texture2D texLuciernaga;
+
     // Si esta puesto y regresa false, aunque te alcance no te atrapa (ej. dentro del molino, ya en el elevador).
     public System.Func<bool> puedeAtrapar;
 
@@ -58,6 +69,12 @@ public class Villano : MonoBehaviour
     private Quaternion rotModelo;
     private float siguienteRuta;
     private float fase;
+
+    private Vector3 posComprobacionAtasco;
+    private float tiempoSinAvanzar;
+    private float esquivandoHasta;
+    private Vector3 puntoEsquive;
+    private int ladoEsquivePreferido = 1;
 
     // La Caceria lo prepara cuando ya existe el NavMesh.
     public void preparar(float altura, Vector3 centroAldea, float radioAldea)
@@ -95,7 +112,7 @@ public class Villano : MonoBehaviour
         agente.updateRotation = false; // se voltea suave en Girar()
         agente.stoppingDistance = 0.5f;
         agente.autoBraking = true;
-        agente.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+        agente.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
         agente.avoidancePriority = 40 + Random.Range(0, 20);
         agente.isStopped = true;
         lugar = transform.position;
@@ -104,6 +121,8 @@ public class Villano : MonoBehaviour
         if (GetComponent<VillanoLaberinto>() == null)
         {
             prepararEfectoAldea();
+            prepararDesvanecimientoYLuciernagas();
+
         }
     }
 
@@ -128,6 +147,8 @@ public class Villano : MonoBehaviour
 
         transform.rotation = rotLugar;
         cambiar(Estado.Esperando);
+        restaurarOpacidadYLuciernagas();
+
         if (modelo != null)
         {
             modelo.localPosition = posModelo;
@@ -173,6 +194,10 @@ public class Villano : MonoBehaviour
 
         EstadoActual = nuevo;
         siguienteRuta = 0f;
+        tiempoSinAvanzar = 0f;
+        esquivandoHasta = 0f;
+        posComprobacionAtasco = transform.position;
+
         switch (nuevo)
         {
             case Estado.Persiguiendo:
@@ -185,6 +210,7 @@ public class Villano : MonoBehaviour
             case Estado.Regresando:
                 agente.isStopped = false;
                 agente.SetDestination(lugar);
+                iniciarDesvanecimiento();
                 break;
             default:
                 agente.isStopped = true;
@@ -202,7 +228,17 @@ public class Villano : MonoBehaviour
 
         JugadorPrimeraPersona jugador = JugadorPrimeraPersona.Instancia;
 
-        if (EstadoActual == Estado.Persiguiendo && jugador != null)
+        verificarAtasco();
+
+        if (Time.time < esquivandoHasta)
+        {
+            // Mientras rodea el obstaculo, mantiene rumbo al punto alterno
+            if (!agente.hasPath || agente.remainingDistance < 0.7f)
+            {
+                esquivandoHasta = 0f;
+            }
+        }
+        else if (EstadoActual == Estado.Persiguiendo && jugador != null)
         {
             if (Time.time >= siguienteRuta)
             {
@@ -244,6 +280,11 @@ public class Villano : MonoBehaviour
             }
         }
 
+        if (desvaneciendo)
+        {
+            actualizarDesvanecimiento();
+        }
+
         moverArrastrandose();
         girar();
         postura();
@@ -251,6 +292,94 @@ public class Villano : MonoBehaviour
         if (GetComponent<VillanoLaberinto>() == null && jugador != null)
         {
             registrarCercaniaAldea(jugador.transform.position);
+        }
+    }
+
+    private void verificarAtasco()
+    {
+        bool debeMoverse = (EstadoActual == Estado.Persiguiendo || EstadoActual == Estado.Deambulando || EstadoActual == Estado.Patrullando)
+                           && !agente.isStopped;
+
+        if (!debeMoverse)
+        {
+            tiempoSinAvanzar = 0f;
+            posComprobacionAtasco = transform.position;
+            return;
+        }
+
+        // Si ya esta encima del jugador (a distancia de ataque), no cuenta como atasco
+        if (EstadoActual == Estado.Persiguiendo && JugadorPrimeraPersona.Instancia != null)
+        {
+            float distJugador = Vector3.ProjectOnPlane(JugadorPrimeraPersona.Instancia.transform.position - transform.position, Vector3.up).magnitude;
+            if (distJugador <= distanciaAtrapar + 0.3f)
+            {
+                tiempoSinAvanzar = 0f;
+                posComprobacionAtasco = transform.position;
+                return;
+            }
+        }
+
+        float desplazado = Vector3.ProjectOnPlane(transform.position - posComprobacionAtasco, Vector3.up).magnitude;
+        if (desplazado > 0.45f)
+        {
+            // Se esta moviendo bien: actualiza punto de referencia
+            posComprobacionAtasco = transform.position;
+            tiempoSinAvanzar = 0f;
+            return;
+        }
+
+        tiempoSinAvanzar += Time.deltaTime;
+        if (tiempoSinAvanzar >= 1.25f)
+        {
+            tiempoSinAvanzar = 0f;
+            posComprobacionAtasco = transform.position;
+            elegirDireccionAlterna();
+        }
+    }
+
+    private void elegirDireccionAlterna()
+    {
+        // Prueba angulos laterales y hacia atras para rodear paredes, esquinas o muebles
+        float[] angulos = { 70f * ladoEsquivePreferido, -70f * ladoEsquivePreferido, 115f * ladoEsquivePreferido, -115f * ladoEsquivePreferido, 165f };
+        Vector3 frente = transform.forward;
+        Vector3 origenRayo = transform.position + Vector3.up * 0.6f;
+
+        for (int i = 0; i < angulos.Length; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, angulos[i], 0f) * frente;
+            float distanciaPrueba = 3.5f;
+
+            // Si hay una pared pegada en esa direccion, descarta ese angulo
+            if (Physics.Raycast(origenRayo, dir, 1.4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                continue;
+            }
+
+            Vector3 candidato = transform.position + dir * distanciaPrueba;
+            if (NavMesh.SamplePosition(candidato, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            {
+                // Verifica que exista un camino valido hasta ese punto alterno
+                NavMeshPath ruta = new NavMeshPath();
+                if (agente.CalculatePath(hit.position, ruta) && ruta.status == NavMeshPathStatus.PathComplete)
+                {
+                    puntoEsquive = hit.position;
+                    esquivandoHasta = Time.time + 1.5f;
+                    agente.ResetPath();
+                    agente.SetDestination(puntoEsquive);
+                    ladoEsquivePreferido = -ladoEsquivePreferido; // alterna lado en caso de volver a topar
+                    return;
+                }
+            }
+        }
+
+        // Respaldo: elige cualquier punto cercano valido en el NavMesh
+        Vector3 aleatorio = transform.position + Random.insideUnitSphere * 4f;
+        if (NavMesh.SamplePosition(aleatorio, out NavMeshHit hitRespaldo, 4f, NavMesh.AllAreas))
+        {
+            puntoEsquive = hitRespaldo.position;
+            esquivandoHasta = Time.time + 1.3f;
+            agente.ResetPath();
+            agente.SetDestination(puntoEsquive);
         }
     }
 
@@ -442,6 +571,242 @@ public class Villano : MonoBehaviour
                 0f
             );
             cam.transform.localPosition += offsetTemblorAldea;
+        }
+    }
+
+    private void prepararDesvanecimientoYLuciernagas()
+    {
+        var listaMats = new System.Collections.Generic.List<Material>();
+        var listaCols = new System.Collections.Generic.List<Color>();
+
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            if (r is ParticleSystemRenderer) continue;
+            Material[] mats = r.materials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                listaMats.Add(mats[i]);
+                Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor")
+                        : (mats[i].HasProperty("_Color") ? mats[i].color : Color.white);
+                c.a = 1f;
+                listaCols.Add(c);
+            }
+        }
+
+        materialesInstancia = listaMats.ToArray();
+        coloresOriginales = listaCols.ToArray();
+
+        // Crea el sistema de particulas de luciernagas rojas identico en brillo y suavidad a LuciernagasAmbiente
+        GameObject goPs = new GameObject("LuciernagasRojas");
+        goPs.transform.SetParent(transform, false);
+        goPs.transform.localPosition = new Vector3(0f, Altura * 0.5f, 0f);
+
+        psLuciernagas = goPs.AddComponent<ParticleSystem>();
+        Color rojoLuciernaga = new Color(1f, 0.16f, 0.10f, 1f);
+
+        var main = psLuciernagas.main;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.duration = 2f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 2.0f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.75f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.11f);
+        main.startColor = rojoLuciernaga;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 90;
+
+        var emission = psLuciernagas.emission;
+        emission.rateOverTime = 24f;
+
+        var shape = psLuciernagas.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(0.9f, Altura * 0.9f, 0.9f);
+
+        // Conserva el vuelo organico alrededor del villano
+        var noise = psLuciernagas.noise;
+        noise.enabled = true;
+        noise.strength = 0.55f;
+        noise.frequency = 1.4f;
+        noise.scrollSpeed = 0.6f;
+
+        // Curva de brillo y tamano igual a LuciernagasAmbiente
+        var colLife = psLuciernagas.colorOverLifetime;
+        colLife.enabled = true;
+        Gradient grad = new Gradient();
+        grad.SetKeys(
+            new GradientColorKey[] {
+                new GradientColorKey(rojoLuciernaga * 0.6f, 0f),
+                new GradientColorKey(rojoLuciernaga * 1.4f, 0.5f),
+                new GradientColorKey(rojoLuciernaga * 0.5f, 1f)
+            },
+            new GradientAlphaKey[] {
+                new GradientAlphaKey(0f, 0f),
+                new GradientAlphaKey(0.95f, 0.35f),
+                new GradientAlphaKey(1f, 0.6f),
+                new GradientAlphaKey(0f, 1f)
+            }
+        );
+        colLife.color = new ParticleSystem.MinMaxGradient(grad);
+
+        var sizeLife = psLuciernagas.sizeOverLifetime;
+        sizeLife.enabled = true;
+        AnimationCurve curvaTam = new AnimationCurve();
+        curvaTam.AddKey(0f, 0.2f);
+        curvaTam.AddKey(0.45f, 1.15f);
+        curvaTam.AddKey(1f, 0.1f);
+        sizeLife.size = new ParticleSystem.MinMaxCurve(1f, curvaTam);
+
+        var psr = goPs.GetComponent<ParticleSystemRenderer>();
+        psr.renderMode = ParticleSystemRenderMode.Billboard;
+
+        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (sh == null) sh = Shader.Find("Sprites/Default");
+        Material matPs = new Material(sh);
+        Texture2D tex = obtenerTexturaLuciernaga();
+        matPs.SetTexture("_BaseMap", tex);
+        matPs.mainTexture = tex;
+        matPs.SetFloat("_Surface", 1f);
+        matPs.SetFloat("_Blend", 2f); // Additive (suma brillo HDR)
+        matPs.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        matPs.EnableKeyword("_BLENDMODE_ADD");
+        matPs.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        matPs.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+        matPs.SetInt("_ZWrite", 0);
+        if (matPs.HasProperty("_BaseColor")) matPs.SetColor("_BaseColor", rojoLuciernaga * 2.6f);
+        psr.material = matPs;
+
+        psLuciernagas.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
+    private static Texture2D obtenerTexturaLuciernaga()
+    {
+        if (texLuciernaga != null) return texLuciernaga;
+        int tam = 64;
+        texLuciernaga = new Texture2D(tam, tam, TextureFormat.RGBA32, false);
+        float c = (tam - 1) * 0.5f;
+        for (int y = 0; y < tam; y++)
+        {
+            for (int x = 0; x < tam; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(c, c)) / c;
+                float brillo = Mathf.Pow(Mathf.Clamp01(1f - d), 2.2f);
+                texLuciernaga.SetPixel(x, y, new Color(1f, 1f, 1f, brillo));
+            }
+        }
+        texLuciernaga.Apply();
+        return texLuciernaga;
+    }
+
+    private void iniciarDesvanecimiento()
+    {
+        if (GetComponent<VillanoLaberinto>() != null) return;
+        desvaneciendo = true;
+        tiempoDesvaneciendo = 0f;
+        aplicarModoTransparente(true);
+
+        if (psLuciernagas != null)
+        {
+            psLuciernagas.Clear();
+            psLuciernagas.Play();
+        }
+    }
+
+    private void actualizarDesvanecimiento()
+    {
+        tiempoDesvaneciendo += Time.deltaTime;
+        float t = Mathf.Clamp01(tiempoDesvaneciendo / Mathf.Max(0.1f, duracionDesvanecimiento));
+        // Curva suave para que los ultimos porcentajes se desvanezcan sin corte brusco
+        float alfa = Mathf.Pow(1f - t, 1.8f);
+
+        if (materialesInstancia != null)
+        {
+            for (int i = 0; i < materialesInstancia.Length; i++)
+            {
+                Material m = materialesInstancia[i];
+                if (m == null) continue;
+                Color c = coloresOriginales[i];
+                c.a = alfa;
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                else if (m.HasProperty("_Color")) m.color = c;
+            }
+        }
+
+        // Deja de emitir luciernagas 2 segundos antes del final para que las que quedan se apaguen solas
+        if (t >= 0.72f && psLuciernagas != null && psLuciernagas.isEmitting)
+        {
+            psLuciernagas.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        if (t >= 1f)
+        {
+            volverASuLugar();
+        }
+    } 
+
+    private void restaurarOpacidadYLuciernagas()
+    {
+        desvaneciendo = false;
+        tiempoDesvaneciendo = 0f;
+
+        if (psLuciernagas != null)
+        {
+            psLuciernagas.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        if (materialesInstancia != null)
+        {
+            aplicarModoTransparente(false);
+            for (int i = 0; i < materialesInstancia.Length; i++)
+            {
+                Material m = materialesInstancia[i];
+                if (m == null) continue;
+                Color c = coloresOriginales[i];
+                c.a = 1f;
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                else if (m.HasProperty("_Color")) m.color = c;
+            }
+        }
+    }
+
+    private void aplicarModoTransparente(bool transparente)
+    {
+        if (materialesInstancia == null) return;
+
+        for (int i = 0; i < materialesInstancia.Length; i++)
+        {
+            Material m = materialesInstancia[i];
+            if (m == null) continue;
+
+            // Evita tintes azules por reflejos especulares/ambientales al cambiar modo en URP Lit
+            if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", transparente ? 0f : 1f);
+            if (m.HasProperty("_SpecularHighlights")) m.SetFloat("_SpecularHighlights", transparente ? 0f : 1f);
+
+            if (transparente)
+            {
+                if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+                if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.DisableKeyword("_ALPHATEST_ON");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", Color.black);
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            else
+            {
+                if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 0f);
+                m.SetOverrideTag("RenderType", "Opaque");
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+                m.SetInt("_ZWrite", 1);
+                m.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry;
+            }
         }
     }
 }
