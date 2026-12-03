@@ -7524,7 +7524,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3859fc3d34f299f4cbb54a111c1c83fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1278372476}
   m_SourcePrefab: {fileID: 100100000, guid: 3859fc3d34f299f4cbb54a111c1c83fc, type: 3}
 --- !u!1 &1042334899
 GameObject:
@@ -8214,7 +8217,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6cce468b3d2fc5b729e8712e312425c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1201011248}
   m_SourcePrefab: {fileID: 100100000, guid: 6cce468b3d2fc5b729e8712e312425c4, type: 3}
 --- !u!1 &1141288419
 GameObject:
@@ -8668,6 +8674,39 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 742493277}
   m_SourcePrefab: {fileID: 100100000, guid: 1c47ccfc848485be3b4939be815c7351, type: 3}
+--- !u!1 &1201011246 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 6cce468b3d2fc5b729e8712e312425c4, type: 3}
+  m_PrefabInstance: {fileID: 1131186281}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1201011248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201011246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47e729bd6acfaa72ea1cb49fbf02a427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjetoRecogible
+  nombre: Objeto
+  icono: {fileID: 0}
+  cantidad: 1
+  soloUnoALaVez: 0
+  mensajeYaTienes: 
+  sonidoAlRecoger: {fileID: 8300000, guid: 833e13722526aad44ab317e54faa33ef, type: 3}
+  volumenSonido: 0.8
+  sonidoCercania: {fileID: 8300000, guid: 38d237b296bf83d4296eede7dc004027, type: 3}
+  volumenCercania: 0.6
+  distanciaMinima: 1.5
+  distanciaMaxima: 12
+  activarLuzGuia: 1
+  colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
+  radioLuz: 3.5
+  velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!1 &1206354000
 GameObject:
   m_ObjectHideFlags: 0
@@ -9321,6 +9360,72 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &1278372474 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3859fc3d34f299f4cbb54a111c1c83fc, type: 3}
+  m_PrefabInstance: {fileID: 984271512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1278372476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278372474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47e729bd6acfaa72ea1cb49fbf02a427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjetoRecogible
+  nombre: Objeto
+  icono: {fileID: 0}
+  cantidad: 1
+  soloUnoALaVez: 0
+  mensajeYaTienes: 
+  sonidoAlRecoger: {fileID: 8300000, guid: 833e13722526aad44ab317e54faa33ef, type: 3}
+  volumenSonido: 0.8
+  sonidoCercania: {fileID: 8300000, guid: 38d237b296bf83d4296eede7dc004027, type: 3}
+  volumenCercania: 0.6
+  distanciaMinima: 1.5
+  distanciaMaxima: 12
+  activarLuzGuia: 1
+  colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
+  radioLuz: 3.5
+  velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
+--- !u!1 &1299212559 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 82634f0624ee196e7943fd5d4a1d0ecd, type: 3}
+  m_PrefabInstance: {fileID: 2010001704}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1299212561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1299212559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47e729bd6acfaa72ea1cb49fbf02a427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjetoRecogible
+  nombre: Objeto
+  icono: {fileID: 0}
+  cantidad: 1
+  soloUnoALaVez: 0
+  mensajeYaTienes: 
+  sonidoAlRecoger: {fileID: 8300000, guid: 833e13722526aad44ab317e54faa33ef, type: 3}
+  volumenSonido: 0.8
+  sonidoCercania: {fileID: 8300000, guid: 38d237b296bf83d4296eede7dc004027, type: 3}
+  volumenCercania: 0.6
+  distanciaMinima: 1.5
+  distanciaMaxima: 12
+  activarLuzGuia: 1
+  colorLuzGuia: {r: 1, g: 0.82, b: 0.25, a: 1}
+  radioLuz: 3.5
+  velocidadPulso: 2.2
+  imagenPergamino: {fileID: 0}
 --- !u!1 &1327219842
 GameObject:
   m_ObjectHideFlags: 0
@@ -14644,7 +14749,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 82634f0624ee196e7943fd5d4a1d0ecd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1299212561}
   m_SourcePrefab: {fileID: 100100000, guid: 82634f0624ee196e7943fd5d4a1d0ecd, type: 3}
 --- !u!1 &2021122440
 GameObject:
