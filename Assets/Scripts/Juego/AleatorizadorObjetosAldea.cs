@@ -48,17 +48,47 @@ public class AleatorizadorObjetosAldea : MonoBehaviour
             return;
         }
 
+        List<Renderer> marcosEspejo = buscarMuebles("Tocador_Espejo_Marco");
         Renderer elegida = cubiertas[Random.Range(0, cubiertas.Count)];
         Bounds bCubierta = elegida.bounds;
 
-        // Detecta cual es el eje largo de la cubierta (X o Z, segun como este rotada esa casa)
-        // y la recorre hacia un lado para que quede apoyada a un costado del espejo
-        Vector3 ejeLargo = bCubierta.size.x >= bCubierta.size.z ? Vector3.right : Vector3.forward;
-        float maxLateral = Mathf.Max(0f, (Mathf.Max(bCubierta.size.x, bCubierta.size.z) * 0.5f) - 0.16f);
-        float offset = Mathf.Clamp(desplazamientoLateralLinterna, -maxLateral, maxLateral);
+        // 1. Eje largo (izquierda/derecha del tocador) y eje corto (fondo <-> frente)
+        bool largoEnX = bCubierta.size.x >= bCubierta.size.z;
+        Vector3 ejeLargo = largoEnX ? Vector3.right : Vector3.forward;
+        Vector3 ejeFrente = largoEnX ? Vector3.forward : Vector3.right;
+
+        // 2. Buscamos el Tocador_Espejo_Marco de este mismo tocador para saber hacia donde esta el frente
+        Renderer marcoCercano = null;
+        float mejorDist = float.MaxValue;
+        foreach (Renderer m in marcosEspejo)
+        {
+            float d = Vector3.Distance(m.bounds.center, bCubierta.center);
+            if (d < mejorDist)
+            {
+                mejorDist = d;
+                marcoCercano = m;
+            }
+        }
+
+        if (marcoCercano != null && mejorDist < 1.5f)
+        {
+            // El frente apunta en direccion contraria al marco del espejo
+            Vector3 desdeEspejo = bCubierta.center - marcoCercano.bounds.center;
+            float signoFrente = Vector3.Dot(desdeEspejo, ejeFrente) >= 0f ? 1f : -1f;
+            ejeFrente *= signoFrente;
+        }
+
+        // 3. Desplazamiento lateral (costado del espejo) y hacia el borde delantero de la cubierta
+        float maxLateral = Mathf.Max(0f, (Mathf.Max(bCubierta.size.x, bCubierta.size.z) * 0.5f) - 0.14f);
+        float offsetLateral = Mathf.Clamp(desplazamientoLateralLinterna, -maxLateral, maxLateral);
+
+        float fondoCubierta = Mathf.Min(bCubierta.size.x, bCubierta.size.z);
+        float offsetFrente = Mathf.Max(0f, (fondoCubierta * 0.5f) - 0.14f);
 
         Vector3 destinoSuperficie = new Vector3(bCubierta.center.x, bCubierta.max.y + margenAltura, bCubierta.center.z)
-                                    + ejeLargo * offset;
+                                    + ejeLargo * offsetLateral
+                                    + ejeFrente * offsetFrente;
+
         apoyarBaseEnPunto(linterna, destinoSuperficie);
 
         Debug.Log($"[Goldy Pond] Linterna colocada al azar sobre {elegida.name}");

@@ -6128,6 +6128,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3664500342087761995, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 13a91e710da7ecd41b6dca64ad88e6cb, type: 2}
     - target: {fileID: 3753638399080563359, guid: 7e60d8c08bad44dd3b7dd6d69b44a572, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.064
@@ -12386,7 +12390,7 @@ MonoBehaviour:
   velocidadGiro: 5.5
   intensidadTerremoto: 1.1
   alturaObjetivoPortal: 1.6
-  sonidoTerremoto: {fileID: 8300000, guid: d2e6c8571388a4a4b8c0584b404fc11a, type: 3}
+  sonidoTerremoto: {fileID: 8300000, guid: 040ad813bd0cf414dacba1d6035c86b5, type: 3}
   volumenTerremoto: 0.75
   sonidoDialogo: {fileID: 0}
   volumenDialogo: 0.6

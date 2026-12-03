@@ -88,9 +88,15 @@ public class EventoAparicionPortal : MonoBehaviour
         // Bloquea el control manual del jugador durante el giro cinematico
         jugador.enabled = false;
 
+        AudioSource fuenteTerremoto = null;
+        float volObjetivoTerremoto = volumenTerremoto * ConfiguracionSonido.VolumenJuego;
         if (sonidoTerremoto != null)
         {
-            AudioSource.PlayClipAtPoint(sonidoTerremoto, jugador.transform.position, volumenTerremoto * ConfiguracionSonido.VolumenJuego);
+            fuenteTerremoto = gameObject.AddComponent<AudioSource>();
+            fuenteTerremoto.clip = sonidoTerremoto;
+            fuenteTerremoto.loop = true;
+            fuenteTerremoto.volume = 0f;
+            fuenteTerremoto.Play();
         }
 
         Vector3 puntoMirar = portalObjetivo.position + Vector3.up * alturaObjetivoPortal;
@@ -111,6 +117,15 @@ public class EventoAparicionPortal : MonoBehaviour
         {
             t += Time.deltaTime;
             float progreso = Mathf.Clamp01(t / duracionEvento);
+
+            if (fuenteTerremoto != null)
+            {
+                // Entrada rapida (primeros 0.2s) y salida rapida pero fluida (ultimos 0.35s)
+                float entrada = Mathf.Clamp01(t / 0.2f);
+                float salida = Mathf.Clamp01((duracionEvento - t) / 0.35f);
+                float curva = entrada * entrada * (3f - 2f * entrada) * (salida * salida * (3f - 2f * salida));
+                fuenteTerremoto.volume = volObjetivoTerremoto * curva;
+            }
 
             // Giro por el camino mas corto (DeltaAngle evita dar vueltas de 360 grados)
             float factorGiro = 1f - Mathf.Exp(-velocidadGiro * Time.deltaTime);
@@ -133,6 +148,12 @@ public class EventoAparicionPortal : MonoBehaviour
             cam.transform.localPosition = posCamBase + vibracion;
 
             yield return null;
+        }
+
+        if (fuenteTerremoto != null)
+        {
+            fuenteTerremoto.Stop();
+            Destroy(fuenteTerremoto);
         }
 
         // Asegura que la camara quede perfectamente quieta en su punto base y mirando al portal

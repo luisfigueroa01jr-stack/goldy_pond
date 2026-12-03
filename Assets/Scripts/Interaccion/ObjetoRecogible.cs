@@ -41,11 +41,6 @@ public class ObjetoRecogible : Interactuable
     [Tooltip("Imagen con texto que se mostrara al abrir el pergamino. Si se deja vacio, usa 'Icono'.")]
     public Sprite imagenPergamino;
 
-    private static GameObject panelPergamino;
-    private static Image imgPergaminoUI;
-    private bool leyendoPergamino = false;
-    private int frameApertura = -1;
-
     private Light luzGuia;
     private GameObject objLuzGuia;
     private bool recogido = false;
@@ -93,16 +88,6 @@ public class ObjetoRecogible : Interactuable
 
     private void Update()
     {
-        if (leyendoPergamino)
-        {
-            if (Time.frameCount > frameApertura && Keyboard.current != null
-                && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame))
-            {
-                cerrarPergamino();
-            }
-            return;
-        }
-
         if (recogido) return;
 
         if (luzGuia != null)
@@ -126,81 +111,24 @@ public class ObjetoRecogible : Interactuable
 
         if (esPergamino)
         {
-            if (!leyendoPergamino)
+            Sprite foto = imagenPergamino != null ? imagenPergamino : icono;
+            if (foto == null)
             {
-                abrirPergamino();
+                Debug.LogWarning("[Goldy Pond] El Pergamino no tiene asignado un Sprite en 'Imagen Pergamino' ni en 'Icono'.");
+                return false;
             }
+
+            if (sonidoAlRecoger != null)
+            {
+                Vector3 pos = jugador != null ? jugador.position : transform.position;
+                AudioSource.PlayClipAtPoint(sonidoAlRecoger, pos, volumenSonido * ConfiguracionSonido.VolumenJuego);
+            }
+
+            PanelLectura.abrirPanel(foto, false, true);
             return true;
         }
 
         return recogerObjeto();
-    }
-
-    private void abrirPergamino()
-    {
-        Sprite foto = imagenPergamino != null ? imagenPergamino : icono;
-        if (foto == null)
-        {
-            Debug.LogWarning("[Goldy Pond] El Pergamino no tiene asignado un Sprite en 'Imagen Pergamino' ni en 'Icono'.");
-            return;
-        }
-
-        if (panelPergamino == null)
-        {
-            GameObject go = new GameObject("VisorPergamino", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            DontDestroyOnLoad(go);
-            Canvas c = go.GetComponent<Canvas>();
-            c.renderMode = RenderMode.ScreenSpaceOverlay;
-            c.sortingOrder = 950;
-
-            CanvasScaler cs = go.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1280, 720);
-
-            // Fondo oscuro semitransparente
-            GameObject fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
-            fondo.transform.SetParent(go.transform, false);
-            RectTransform rtFondo = (RectTransform)fondo.transform;
-            rtFondo.anchorMin = Vector2.zero; rtFondo.anchorMax = Vector2.one;
-            rtFondo.offsetMin = rtFondo.offsetMax = Vector2.zero;
-            fondo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.78f);
-
-            // Imagen del pergamino centrada
-            GameObject imgObj = new GameObject("ImagenPergamino", typeof(RectTransform), typeof(Image));
-            imgObj.transform.SetParent(go.transform, false);
-            RectTransform rtImg = (RectTransform)imgObj.transform;
-            rtImg.anchorMin = new Vector2(0.5f, 0.5f); rtImg.anchorMax = new Vector2(0.5f, 0.5f);
-            rtImg.pivot = new Vector2(0.5f, 0.5f);
-            rtImg.sizeDelta = new Vector2(720f, 560f);
-            imgPergaminoUI = imgObj.GetComponent<Image>();
-            imgPergaminoUI.preserveAspect = true;
-
-            panelPergamino = go;
-        }
-
-        imgPergaminoUI.sprite = foto;
-        panelPergamino.SetActive(true);
-        leyendoPergamino = true;
-        frameApertura = Time.frameCount;
-
-        if (JugadorPrimeraPersona.Instancia != null)
-        {
-            JugadorPrimeraPersona.Instancia.enabled = false;
-        }
-    }
-
-    private void cerrarPergamino()
-    {
-        leyendoPergamino = false;
-        if (panelPergamino != null)
-        {
-            panelPergamino.SetActive(false);
-        }
-
-        if (JugadorPrimeraPersona.Instancia != null)
-        {
-            JugadorPrimeraPersona.Instancia.enabled = true;
-        }
     }
 
     // Lo guarda en la barra. Devuelve false si la barra esta llena o ya traes uno (soloUnoALaVez).
