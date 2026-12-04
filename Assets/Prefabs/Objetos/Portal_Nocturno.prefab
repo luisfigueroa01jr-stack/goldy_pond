@@ -134,6 +134,9 @@ MonoBehaviour:
   texto: Entrar al portal
   escenaDestino: Laberinto
   llegada: Portal
+  destinoEnEscena: {fileID: 0}
+  inventarioDesde: 
+  inventarioHacia: 
   trampilla: {fileID: 0}
   escalera: {fileID: 0}
   alturaMinima: 0.92
