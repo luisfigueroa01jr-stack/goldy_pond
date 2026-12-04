@@ -21,6 +21,8 @@ public class VillanoLaberinto : MonoBehaviour
     [Tooltip("A que distancia te atrapa (metros, en horizontal).")]
     public float distanciaAtrapar = 1.4f;
     [Header("Orillas rojas: crecen poco a poco mientras mas cerca esta")]
+    [Tooltip("Apagado: ya no se pinta el rojo en la pantalla cuando la villana se acerca.")]
+    public bool mostrarOrillasRojas = false;
     [Tooltip("Distancia CAMINANDO por los pasillos (no en linea recta). A esta distancia o mas el rojo es super bajito. " +
              "Medido en el .blend: puerta zona 5 -> entrada = 64 m caminando (10 m en linea recta).")]
     public float distanciaLejos = 40f;
@@ -33,9 +35,9 @@ public class VillanoLaberinto : MonoBehaviour
 
     [Header("Temblor de pantalla")]
     [Tooltip("Distancia caminando a la que empieza a temblar la camara.")]
-    public float distanciaTemblor = 8f;
-    [Tooltip("Intensidad maxima del temblor cuando esta pegada a ti.")]
-    public float fuerzaTemblor = 0.035f;
+    public float distanciaTemblor = 20f;
+    [Tooltip("Intensidad maxima del temblor cuando esta pegada a ti (crece poco a poco desde distanciaTemblor).")]
+    public float fuerzaTemblor = 0.07f;
 
     private enum Tramo { Esperando, Ronda }
     [Header("Ronda por todo el laberinto")]
@@ -602,6 +604,12 @@ public class VillanoLaberinto : MonoBehaviour
         }
 
         float objetivo = 0f;
+        if (!mostrarOrillasRojas)
+        {
+            alfaRojo = 0f;
+            rojo.enabled = false;
+            return;
+        }
         // Se ve en todo el laberinto (aunque estes escondida); solo se quita si ya te atrapo (Quieto).
         if (jugador != null && villano != null && villano.EstadoActual != Villano.Estado.Quieto
             && LaberintoAutomatico.contiene(jugador.transform.position))
@@ -651,6 +659,9 @@ public class VillanoLaberinto : MonoBehaviour
         {
             return;
         }
+
+        // Pantalla sin color y faroles que titilan (EfectosCercania).
+        Cercania.reportar(1f - Mathf.InverseLerp(distanciaPegada, distanciaTemblor, distanciaCaminando), distanciaCaminando);
 
         if (distanciaCaminando < distanciaTemblor)
         {

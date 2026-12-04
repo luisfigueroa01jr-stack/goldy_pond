@@ -1377,8 +1377,9 @@ public class Caceria : MonoBehaviour
         quien.mirarHacia(jugador != null ? jugador.transform.position : cam.transform.position);
 
         var (vineta, negro) = crearPantallaFinal();
+        vineta.enabled = false; // sin rojo al atraparte (a pedido del equipo)
 
-        // 1) La cámara voltea a ver la cara del villano mientras se ponen rojas las orillas.
+        // 1) La cámara voltea a ver la cara del villano.
         Quaternion desde = cam.transform.rotation;
         Vector3 cara = quien.transform.position + Vector3.up * quien.Altura * 0.85f;
         float t = 0f;
@@ -1387,16 +1388,13 @@ public class Caceria : MonoBehaviour
             t = Mathf.Min(1f, t + Time.deltaTime / 0.7f);
             float k = 1f - Mathf.Pow(1f - t, 3f);
             cam.transform.rotation = Quaternion.Slerp(desde, Quaternion.LookRotation(cara - cam.transform.position), k);
-            vineta.color = new Color(1f, 1f, 1f, k);
             yield return null;
         }
 
-        // 2) Rojo intenso que late.
+        // 2) Se queda viendo al villano un momento.
         float inicio = Time.time;
         while (Time.time - inicio < 1.4f)
         {
-            float latido = 0.8f + 0.2f * Mathf.Sin((Time.time - inicio) * 14f);
-            vineta.color = new Color(1f, 1f, 1f, latido);
             cam.transform.rotation = Quaternion.LookRotation(cara - cam.transform.position);
             yield return null;
         }

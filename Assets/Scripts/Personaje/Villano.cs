@@ -43,8 +43,10 @@ public class Villano : MonoBehaviour
     public float distanciaEfectoAldea = 16f;
     [Tooltip("Opacidad maxima del borde gris ligero.")]
     [Range(0f, 1f)] public float grisMaximo = 0.35f;
-    [Tooltip("Intensidad maxima del temblor (suave, sin exagerar).")]
-    public float fuerzaTemblorAldea = 0.015f;
+    [Tooltip("Apagado: ya no se tiñen las orillas de la pantalla cuando un villano se acerca (el temblor sigue).")]
+    public bool mostrarOrillasAldea = false;
+    [Tooltip("Intensidad maxima del temblor (metros que se mueve la camara cuando el villano esta pegado a ti). Crece poco a poco desde distanciaEfectoAldea.")]
+    public float fuerzaTemblorAldea = 0.06f;
 
     [Header("Desvanecimiento al retirarse")]
     [Tooltip("Segundos que tarda el villano en volverse completamente transparente.")]
@@ -472,7 +474,7 @@ public class Villano : MonoBehaviour
     private static Vector3 offsetTemblorAldea;
     private static float refDistEfecto = 16f;
     private static float refGrisMax = 0.35f;
-    private static float refFuerzaTemblor = 0.015f;
+    private static float refFuerzaTemblor = 0.06f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void limpiarEfectoAldea()
@@ -487,7 +489,7 @@ public class Villano : MonoBehaviour
     private void prepararEfectoAldea()
     {
         refDistEfecto = distanciaEfectoAldea;
-        refGrisMax = grisMaximo;
+        refGrisMax = mostrarOrillasAldea ? grisMaximo : 0f;
         refFuerzaTemblor = fuerzaTemblorAldea;
 
         if (bordeGris != null)
@@ -544,6 +546,7 @@ public class Villano : MonoBehaviour
         ultimoFrameMedido = -1;
 
         float cerca = 1f - Mathf.InverseLerp(1.5f, refDistEfecto, distanciaMasCercanaAldea);
+        Cercania.reportar(cerca, distanciaMasCercanaAldea); // pantalla sin color y faroles que titilan (EfectosCercania)
         float objetivoAlfa = cerca <= 0.001f ? 0f : refGrisMax * (cerca * cerca);
 
         alfaGris = Mathf.Lerp(alfaGris, objetivoAlfa, 1f - Mathf.Exp(-4f * Time.deltaTime));

@@ -324,11 +324,24 @@ public static class CrearMenuPrincipal
 
             importador.textureType = TextureImporterType.Sprite;
             importador.spriteImportMode = SpriteImportMode.Single;
-            importador.mipmapEnabled = false;
-            importador.alphaIsTransparency = true;
-            importador.maxTextureSize = 2048;
-            importador.textureCompression = TextureImporterCompression.Uncompressed;   // el fondo se ve nitido, sin cuadritos
             string archivo = Path.GetFileName(ruta);
+            // El fondo viene a 3840x2160: con mipmaps y filtro trilineal el texto se ve nitido en 1080p y en 4K.
+            bool esFondo = archivo == "Fondo_Menu.png";
+            importador.mipmapEnabled = esFondo;
+            importador.filterMode = esFondo ? FilterMode.Trilinear : FilterMode.Bilinear;
+            importador.alphaIsTransparency = true;
+            importador.maxTextureSize = esFondo ? 4096 : 2048;
+            importador.textureCompression = TextureImporterCompression.Uncompressed;   // el fondo se ve nitido, sin cuadritos
+            foreach (string plataforma in new[] { "Standalone", "WebGL" })
+            {
+                TextureImporterPlatformSettings ps = importador.GetPlatformTextureSettings(plataforma);
+                if (ps.overridden)
+                {
+                    ps.maxTextureSize = importador.maxTextureSize;
+                    ps.textureCompression = TextureImporterCompression.Uncompressed;
+                    importador.SetPlatformTextureSettings(ps);
+                }
+            }
             importador.spriteBorder = bordes.TryGetValue(archivo, out Vector4 b) ? b : Vector4.zero;
             importador.SaveAndReimport();
         }

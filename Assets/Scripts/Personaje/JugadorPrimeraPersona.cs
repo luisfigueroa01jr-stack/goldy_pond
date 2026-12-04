@@ -409,6 +409,12 @@ public class JugadorPrimeraPersona : MonoBehaviour
 
     private void manejarCursor()
     {
+        // El menu de pausa maneja el cursor mientras esta abierto (y el cuadro en que se cierra).
+        if (MenuPausa.BloqueaCursor)
+        {
+            return;
+        }
+
         Keyboard teclado = Keyboard.current;
         Mouse mouse = Mouse.current;
         if (teclado != null && teclado.escapeKey.wasPressedThisFrame)
